@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Year in Dots</title>
+
+<!-- iOS / PWA -->
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root {
+    --bg: #0f0f0f;
+    --text: #e0e0e0;
+    --muted: #444;
+    --past: #ccc;
+    --future: #222;
+    --today: #ff443a;
+
+    --dot-size: 6px;
+    --dot-gap: 5px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(20px, 6vh, 60px) clamp(16px, 8vw, 120px);
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    margin-bottom: 4vh;
+}
+
+h1 {
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    font-size: clamp(14px, 2.2vh, 20px);
+}
+
+/* GRID */
+.year-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 4vh 4vw;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* MONTH */
+.month {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.month-name {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+/* DOTS */
+.days {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--dot-gap);
+    max-width: 180px;
+}
+
+.dot {
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: 50%;
+    background: var(--future);
+}
+
+.dot.past {
+    background: var(--past);
+    opacity: 0.6;
+}
+
+.dot.today {
+    background: var(--today);
+    transform: scale(1.3);
+    box-shadow: 0 0 8px rgba(255,68,58,.4);
+}
+
+/* FOOTER */
+footer {
+    margin-top: 4vh;
+    text-align: center;
+    font-family: Menlo, monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 id="year"></h1>
+</header>
+
+<div class="year-grid" id="grid"></div>
+
+<footer>
+    <span id="left"></span>
+    <span>·</span>
+    <span id="percent"></span>
+</footer>
+
+<script>
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth();
+const day = now.getDate();
+
+document.getElementById("year").textContent = year;
+
+const grid = document.getElementById("grid");
+const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+let totalDays = 0;
+let passedDays = 0;
+
+function daysInMonth(m,y){
+    return new Date(y, m+1, 0).getDate();
+}
+
+months.forEach((name, m) => {
+    const box = document.createElement("div");
+    box.className = "month";
+
+    const label = document.createElement("div");
+    label.className = "month-name";
+    label.textContent = name;
+
+    const daysBox = document.createElement("div");
+    daysBox.className = "days";
+
+    const count = daysInMonth(m, year);
+
+    for(let d=1; d<=count; d++){
+        const dot = document.createElement("div");
+        dot.className = "dot";
+
+        if(m < month || (m === month && d < day)){
+            dot.classList.add("past");
+            passedDays++;
+        }
+        else if(m === month && d === day){
+            dot.classList.add("today");
+        }
+
+        daysBox.appendChild(dot);
+        totalDays++;
+    }
+
+    box.append(label, daysBox);
+    grid.appendChild(box);
+});
+
+document.getElementById("left").textContent =
+    `${totalDays - passedDays - 1}d left`;
+
+document.getElementById("percent").textContent =
+    `${((passedDays / totalDays) * 100).toFixed(1)}%`;
+</script>
+
+</body>
+</html>
